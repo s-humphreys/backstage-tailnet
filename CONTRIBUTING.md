@@ -35,15 +35,19 @@ This makes a new app with that version of `@backstage/create-app`, installs the
 plugin and checks the page in Chrome. Use `legacy` for the old frontend system.
 It uses ports 3000, 7007 and 8080.
 
-## Merging
+## Merging and releasing
 
 Pull requests need the `ci` check, on a branch that's up to date with `main`.
-After a merge, only the builds run. They push the API's image with the tag
-`main` and one that sorts by time.
 
-## Releasing
+Each merge is released by itself. The title of the squashed commit decides the
+version, so start the pull request's title with one of these:
 
-1. Set the version in `plugins/tailnet/package.json`, and merge that.
-2. Tag it, for example `v0.2.0`, and push the tag.
+| Title                                    | New version |
+| ---------------------------------------- | ----------- |
+| `feat: ...`                              | Minor       |
+| `fix: ...` or `chore: ...`               | Patch       |
+| `feat!: ...`, or any other type with `!` | Major       |
+| Anything else, such as `docs: ...`       | None        |
 
-That builds the API's image with that version and publishes the plugin to npm.
+A release has the plugin's package attached, and its version is a tag on the
+API's image. The version in `plugins/tailnet/package.json` stays at 0.0.0.
