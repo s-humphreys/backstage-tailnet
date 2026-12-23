@@ -28,7 +28,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "npm pkg set version=${nextRelease.version} --prefix plugins/tailnet && yarn workspace backstage-plugin-tailnet pack --out \"$PWD/backstage-plugin-tailnet.tgz\""
+        "prepareCmd": "./.github/release.sh ${nextRelease.version}"
       }
     ],
     [

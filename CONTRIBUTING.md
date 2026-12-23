@@ -49,5 +49,5 @@ version, so start the pull request's title with one of these:
 | `feat!: ...`, or any other type with `!` | Major       |
 | Anything else, such as `docs: ...`       | None        |
 
-A release has the plugin's package attached, and its version is a tag on the
-API's image. The version in `plugins/tailnet/package.json` stays at 0.0.0.
+A release has the plugin's package attached, and publishes the API's image under
+the same version. A merge without a new version publishes nothing. The version in `plugins/tailnet/package.json` stays at 0.0.0.
