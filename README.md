@@ -39,7 +39,7 @@ It shows what your policy allows, not the traffic. The service's README lists
 Try it first with a made-up tailnet, which needs no Tailscale account:
 
 ```sh
-docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/s-humphreys/backstage-tailnet-api:main serve --demo
+docker run --rm -p 127.0.0.1:8080:8080 ghcr.io/s-humphreys/backstage-tailnet-api:v1 serve --demo
 ```
 
 For your own tailnet, [create a read-only OAuth client](services/tailnet-api#run-it)
@@ -48,7 +48,7 @@ and pass it in:
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
   -e TS_OAUTH_CLIENT_ID -e TS_OAUTH_CLIENT_SECRET \
-  ghcr.io/s-humphreys/backstage-tailnet-api:main
+  ghcr.io/s-humphreys/backstage-tailnet-api:v1
 ```
 
 > [!WARNING]
@@ -74,8 +74,11 @@ Everyone who can sign in to your Backstage can then see the page.
 ### 3. Add the page
 
 ```sh
-yarn --cwd packages/app add backstage-plugin-tailnet
+yarn --cwd packages/app add backstage-plugin-tailnet@https://github.com/s-humphreys/backstage-tailnet/releases/download/v1.0.0/backstage-plugin-tailnet.tgz
 ```
+
+Use the version from the [latest release](https://github.com/s-humphreys/backstage-tailnet/releases/latest),
+and the same one for the service.
 
 **On the new frontend system**, that's all if your `app-config.yaml` has
 `app.packages: all`. If not, add the plugin in `packages/app/src/App.tsx`:
