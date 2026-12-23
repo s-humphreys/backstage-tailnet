@@ -1,8 +1,7 @@
 # Tailnet for Backstage
 
 See your [Tailscale](https://tailscale.com) network in
-[Backstage](https://backstage.io): a map of every device and service, and what
-can reach what.
+[Backstage](https://backstage.io): a map of every device and service, and access path.
 
 ![The map in Backstage's default theme](docs/images/default-theme.png)
 
