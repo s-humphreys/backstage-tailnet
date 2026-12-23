@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "schedule:weekly"
+  ],
+  "postUpdateOptions": ["gomodTidy", "yarnDedupeHighest"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The latest Backstage that CI tests against. The oldest stays put.",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["version: latest, create-app: (?<currentValue>[0-9.]+)"],
+      "depNameTemplate": "@backstage/create-app",
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One pull request for Go: modules and the build image",
+      "matchManagers": ["gomod", "dockerfile"],
+      "groupName": "Go"
+    },
+    {
+      "description": "One pull request for TypeScript: npm packages, Yarn, Node and Backstage",
+      "matchManagers": ["npm", "custom.regex"],
+      "groupName": "TypeScript"
+    },
+    {
+      "description": "One pull request for GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "Keep working with the oldest Backstage we support",
+      "matchFileNames": ["plugins/**"],
+      "matchDepTypes": ["dependencies", "peerDependencies"],
+      "rangeStrategy": "widen"
+    }
+  ]
+}
