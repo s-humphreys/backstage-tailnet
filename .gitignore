@@ -1,0 +1,17 @@
+node_modules/
+coverage
+dist
+dist-types
+*.tgz
+*.log
+.eslintcache
+
+.yarn/*
+!.yarn/releases
+
+.env
+*.local.yaml
+.DS_Store
+.vscode
+.idea
+test-results
