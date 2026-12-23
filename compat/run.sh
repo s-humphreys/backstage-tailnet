@@ -44,6 +44,7 @@ proxy:
       credentials: require
 YAML
 export YARN_ENABLE_IMMUTABLE_INSTALLS=false
+node "$here/lock-release.mjs" "$app"
 yarn install
 yarn workspace app add "backstage-plugin-tailnet@file:$plugin"
 # The new system finds the plugin by itself.
