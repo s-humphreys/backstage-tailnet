@@ -3,6 +3,7 @@ package server
 
 import (
 	"context"
+	_ "embed"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -20,6 +21,11 @@ const (
 	unreachable = "Tailscale couldn't be reached"
 )
 
+// definition describes the API. A test compares it with the types in model.
+//
+//go:embed openapi.json
+var definition []byte
+
 // New returns the service's handler. It fetches a snapshot at most once per
 // ttl, and only when asked for one.
 func New(source tailnet.Source, ttl time.Duration) http.Handler {
@@ -27,6 +33,10 @@ func New(source tailnet.Source, ttl time.Duration) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("ok\n"))
+	})
+	mux.HandleFunc("GET /openapi.json", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(definition)
 	})
 	mux.HandleFunc("GET /v1/snapshot", func(w http.ResponseWriter, r *http.Request) {
 		if s := c.get(r.Context()); s != nil {

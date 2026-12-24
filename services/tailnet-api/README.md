@@ -35,10 +35,11 @@ Set `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_CLIENT_SECRET`, then:
 | `tailnet-api serve`  | Serves on `:8080`. `--listen` changes the address                                      |
 | `tailnet-api verify` | Checks the results against Tailscale's own policy tests, and fails if one doesn't pass |
 
-| Endpoint           | Returns                                                                |
-| ------------------ | ---------------------------------------------------------------------- |
-| `GET /v1/snapshot` | Every node, the access between them, the rules behind it, and warnings |
-| `GET /healthz`     | 200 while the process is up                                            |
+| Endpoint            | Returns                                                                |
+| ------------------- | ---------------------------------------------------------------------- |
+| `GET /v1/snapshot`  | Every node, the access between them, the rules behind it, and warnings |
+| `GET /healthz`      | 200 while the process is up                                            |
+| `GET /openapi.json` | The OpenAPI definition, which Backstage's catalog can show             |
 
 A snapshot is cached for a minute. If Tailscale can't be reached, the last one
 is served with `"stale": true`.

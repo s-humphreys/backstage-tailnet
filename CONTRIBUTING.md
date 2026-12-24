@@ -23,6 +23,9 @@ The plugin is tested with the API's own demo output. After changing it, run
 `go test ./internal/tailnet -update` in `services/tailnet-api`. If the plugin's
 types in `plugins/tailnet/src/types.ts` no longer match, `yarn tsc` fails.
 
+Update `internal/server/openapi.json` too. The API's tests fail if it doesn't match
+what's returned.
+
 ## Testing in a real Backstage app
 
 ```sh
