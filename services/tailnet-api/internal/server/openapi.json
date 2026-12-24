@@ -1,0 +1,289 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tailnet API",
+    "version": "v1",
+    "description": "Works out what can reach what on a tailnet. Read-only.\n\nThere is no login, so only let Backstage reach it."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "The default address"
+    }
+  ],
+  "paths": {
+    "/v1/snapshot": {
+      "get": {
+        "operationId": "getSnapshot",
+        "summary": "Every node, the access between them and the rules behind it",
+        "description": "Cached for a minute. If Tailscale can't be reached, the last snapshot\nis returned with `stale` set.\n",
+        "responses": {
+          "200": {
+            "description": "The whole tailnet at one moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Tailscale couldn't be reached, and there is no earlier snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Whether the process is up",
+        "responses": {
+          "200": {
+            "description": "It is",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "getDefinition",
+        "summary": "This definition",
+        "responses": {
+          "200": {
+            "description": "An OpenAPI document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Snapshot": {
+        "type": "object",
+        "required": [
+          "generatedAt",
+          "stale",
+          "nodes",
+          "edges",
+          "rules",
+          "warnings"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stale": {
+            "type": "boolean",
+            "description": "Tailscale couldn't be reached since `generatedAt`"
+          },
+          "error": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Edge"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "description": "Parts of the policy that it doesn't know",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "description": "Anything on the tailnet that access rules apply to",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "addresses",
+          "tags",
+          "external",
+          "pending",
+          "locked"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A device's node ID, `svc:name`, a subnet's CIDR, `internet`, or `user:` and a user ID"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["device", "service", "subnet", "internet", "user"]
+          },
+          "name": {
+            "type": "string",
+            "description": "The first label of the MagicDNS name"
+          },
+          "dnsName": {
+            "type": "string"
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "owner": {
+            "type": "string",
+            "description": "The user's display name. Tagged devices have none"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "os": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean",
+            "description": "Only devices have this"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "external": {
+            "type": "boolean",
+            "description": "Shared in from another tailnet"
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Waiting for an admin's approval, so it has no access"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Kept out by Tailnet Lock, so it has no access"
+          },
+          "via": {
+            "type": "array",
+            "description": "For a subnet or the internet, the IDs of the devices that route to it",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Edge": {
+        "type": "object",
+        "description": "The access one node has to another",
+        "required": ["src", "dst", "ports"],
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "A node's ID"
+          },
+          "dst": {
+            "type": "string",
+            "description": "A node's ID"
+          },
+          "ports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PortRule"
+            }
+          }
+        }
+      },
+      "PortRule": {
+        "type": "object",
+        "description": "Some ports that a rule opens",
+        "required": ["proto", "ports", "ruleId", "conditional"],
+        "properties": {
+          "proto": {
+            "type": "string",
+            "description": "`tcp`, `udp`, `icmp` or an IANA protocol number"
+          },
+          "ports": {
+            "type": "string",
+            "description": "A port, a range such as `80-443`, or `*`"
+          },
+          "ruleId": {
+            "type": "string"
+          },
+          "onlySrc": {
+            "type": "string",
+            "description": "Set when the rule covers only part of the source subnet"
+          },
+          "onlyDst": {
+            "type": "string",
+            "description": "Set when the rule covers only part of the destination subnet"
+          },
+          "conditional": {
+            "type": "boolean",
+            "description": "Also depends on device posture, routing or sharing"
+          }
+        }
+      },
+      "Rule": {
+        "type": "object",
+        "description": "An access rule in the policy file",
+        "required": ["id", "line", "text"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The rule's place in the policy, such as `acls[0]`, or `default`"
+          },
+          "line": {
+            "type": "integer",
+            "description": "Where the rule starts, from 1. The default rule has 0"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
