@@ -38,6 +38,37 @@
       "matchFileNames": ["plugins/**"],
       "matchDepTypes": ["dependencies", "peerDependencies"],
       "rangeStrategy": "widen"
+    },
+    {
+      "description": "Remove when Backstage's packages accept React 19",
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "allowedVersions": "<19"
+    },
+    {
+      "description": "Remove when Backstage's packages accept React Router 7",
+      "matchPackageNames": ["react-router-dom"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Raise when @backstage/cli accepts a newer jsdom",
+      "matchPackageNames": ["jsdom"],
+      "allowedVersions": "<28"
+    },
+    {
+      "description": "Remove when @backstage/cli can lint and build with TypeScript 7",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Remove when Backstage's components move off Material UI 4",
+      "matchPackageNames": ["@material-ui/**"],
+      "matchUpdateTypes": ["replacement"],
+      "enabled": false
     }
   ]
 }
