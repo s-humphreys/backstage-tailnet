@@ -3928,7 +3928,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mui/material@npm:^5.12.2":
+"@mui/material@npm:^4.12.2 || ^5.0.0, @mui/material@npm:^5.12.2":
   version: 5.18.0
   resolution: "@mui/material@npm:5.18.0"
   dependencies:
@@ -8070,9 +8070,9 @@ __metadata:
     "@backstage/plugin-catalog-react": "npm:^1.21.4 || ^2.0.0 || ^3.0.0 || ^4.0.0"
     "@backstage/test-utils": "npm:^1.8.1"
     "@backstage/theme": "npm:^0.7.1"
-    "@material-ui/core": "npm:^4.12.2"
     "@material-ui/icons": "npm:^4.9.1"
     "@material-ui/lab": "npm:4.0.0-alpha.61"
+    "@mui/material": "npm:^4.12.2 || ^5.0.0"
     "@testing-library/dom": "npm:^10.0.0"
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.0.0"
