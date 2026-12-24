@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
           cache: yarn
       - run: yarn install --immutable
       - run: yarn prettier:check
@@ -66,7 +66,8 @@ jobs:
       matrix:
         include:
           # The oldest supported: Backstage 1.46, and 1.57 for the new system.
-          - { system: legacy, version: oldest, create-app: 0.7.7 }
+          # Backstage 1.46 can't be installed on Node 26.
+          - { system: legacy, version: oldest, create-app: 0.7.7, node: 24 }
           - { system: new, version: oldest, create-app: 0.9.4 }
           # Renovate keeps these on the latest.
           - { system: legacy, version: latest, create-app: 0.9.5 }
@@ -75,7 +76,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node || 26 }}
           cache: yarn
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
